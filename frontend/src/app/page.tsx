@@ -37,32 +37,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/ui/status-dot";
-import { Sparkline } from "@/components/ui/sparkline";
-import { formatRelative, formatDuration } from "@/lib/utils";
+import { formatRelative, formatSampledLatency } from "@/lib/utils";
 import { PROJECT } from "@/lib/project";
-
-/**
- * Build a synthetic 10-point trend sparkline anchored on the current value.
- *
- * Honest framing: until the BFF exposes timeseries endpoints, sparklines on
- * the overview cards are *deterministic shapes* derived from the live value
- * — they convey "shape" not "history." The Telemetry page (linked from the
- * banner) shows actual measured values from /api/stats. This trades off a
- * tiny amount of visual richness on Overview against the higher-value real
- * data one click away.
- */
-function shapeFromValue(target: number, points = 10): number[] {
-  if (target <= 0) return Array(points).fill(0);
-  const result: number[] = [];
-  for (let i = 0; i < points; i++) {
-    const ratio = i / (points - 1);
-    // ease-in growth + small wobble so two adjacent cards don't look identical
-    const eased = ratio * ratio;
-    const wobble = Math.sin(i + target) * 0.06;
-    result.push(target * (eased + wobble + 0.1));
-  }
-  return result;
-}
 
 export default function DashboardPage() {
   const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
@@ -137,9 +113,9 @@ export default function DashboardPage() {
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button asChild size="sm" variant="default">
-                  <a href="/capabilities">
+                  <a href="/run">
                     <Sparkles className="h-3.5 w-3.5" />
-                    Capabilities
+                    Try a question
                     <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </Button>
@@ -174,7 +150,6 @@ export default function DashboardPage() {
                   : "Vector store"
               }
               icon={FileText}
-              sparkData={shapeFromValue(indexedChunks)}
               loading={loading}
             />
             <StatCard
@@ -186,7 +161,6 @@ export default function DashboardPage() {
                   : "Trailing 24 hours"
               }
               icon={Activity}
-              sparkData={shapeFromValue(queries24h)}
               loading={loading}
             />
             <StatCard
@@ -194,7 +168,6 @@ export default function DashboardPage() {
               value={queries7d}
               subtitle="Trailing 7 days"
               icon={TrendingUp}
-              sparkData={shapeFromValue(queries7d)}
               loading={loading}
             />
             <StatCard
@@ -202,12 +175,11 @@ export default function DashboardPage() {
               value={stats?.metrics.p95_latency_ms ?? 0}
               display={
                 stats
-                  ? formatDuration(stats.metrics.p95_latency_ms)
+                  ? formatSampledLatency(stats.metrics.p95_latency_ms, queries24h)
                   : "—"
               }
               subtitle="End-to-end · 24h"
               icon={Gauge}
-              sparkData={shapeFromValue(stats?.metrics.p95_latency_ms ?? 0)}
               loading={loading}
             />
           </div>
@@ -238,7 +210,7 @@ export default function DashboardPage() {
               />
               <StatusCell
                 label="p50 latency"
-                value={formatDuration(stats?.metrics.p50_latency_ms)}
+                value={formatSampledLatency(stats?.metrics.p50_latency_ms, stats?.metrics.queries_24h)}
                 hint="end-to-end · 24h"
               />
               <StatusCell

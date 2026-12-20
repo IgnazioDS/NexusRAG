@@ -1,6 +1,10 @@
 # NexusRAG
 
-A Python retrieval platform with a streaming FastAPI endpoint, a stateful LangGraph agent, PostgreSQL/pgvector storage, and tenant-aware authorization.
+**Tenant-aware document Q&A for Python apps.**
+
+Stream answers with source evidence, PostgreSQL/pgvector retrieval, and access controls through a FastAPI + LangGraph backend. Built for developers adding document Q&A to a multi-tenant SaaS product.
+
+[Try the live demo](https://nexusrag.eleventh.dev/run) · [Local quickstart](#quickstart) · [API and test evidence](#start-here) · [MIT license](LICENSE) · [Contribute](CONTRIBUTING.md)
 
 ## Start here
 

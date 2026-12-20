@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   Activity,
@@ -60,7 +61,8 @@ const SECONDARY: NavItem[] = [
 export function Sidebar() {
   const pathname = usePathname();
   const { setOpen: setCommandOpen } = useCommandPalette();
-  const metaKey = isMac() ? "⌘" : "Ctrl";
+  const [metaKey, setMetaKey] = useState("Ctrl");
+  useEffect(() => setMetaKey(isMac() ? "⌘" : "Ctrl"), []);
 
   const renderItem = (item: NavItem) => {
     const active =
@@ -162,7 +164,7 @@ export function Sidebar() {
         <div className="flex items-center gap-2 rounded-md border border-success/20 bg-success/5 px-2.5 py-1.5">
           <Shield className="h-3 w-3 text-success shrink-0" />
           <div className="leading-none">
-            <p className="text-2xs font-medium text-success">SOC 2 Ready</p>
+            <p className="text-2xs font-medium text-success">Audit evidence</p>
             <p className="mt-0.5 text-2xs text-foreground-faint">
               Audit logging on
             </p>

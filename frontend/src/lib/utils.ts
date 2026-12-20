@@ -24,6 +24,11 @@ export function formatDuration(ms: number | undefined | null): string {
   return `${Math.round(ms / 60_000)}m`;
 }
 
+/** Latency percentiles have no meaning until at least one query is sampled. */
+export function formatSampledLatency(ms: number | undefined | null, samples: number | undefined): string {
+  return samples && samples > 0 ? formatDuration(ms) : "No samples";
+}
+
 /** Format an ISO-8601 timestamp as a short relative time ("3m ago"). */
 export function formatRelative(iso: string | null | undefined): string {
   if (!iso) return "never";

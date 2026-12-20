@@ -1,0 +1,31 @@
+name: Bug or onboarding problem
+description: Report a reproducible problem while trying NexusRAG.
+title: '[Bug]: '
+body:
+  - type: markdown
+    attributes:
+      value: Please remove API keys, private document text, tenant identifiers, and personal data from logs before posting.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you try?
+      description: Include the page or command and the smallest reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Environment
+      description: Commit, OS, Python/Node versions, local or hosted, and provider type.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted error output

@@ -5,15 +5,15 @@ FROM python:3.11-slim AS builder
 
 WORKDIR /build
 
-RUN pip install --no-cache-dir --upgrade "pip<26"
+RUN pip install --no-cache-dir --upgrade "pip>=26.1" "setuptools>=84.1.0"
 
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md LICENSE ./
 COPY nexusrag ./nexusrag
 
 # Install production deps into /venv so the final stage can copy them cleanly.
 RUN python -m venv /venv \
-    && /venv/bin/pip install --no-cache-dir --upgrade "pip<26" \
-    && /venv/bin/pip install --no-cache-dir .
+    && /venv/bin/pip install --no-cache-dir --upgrade "pip>=26.1" "setuptools>=84.1.0" \
+    && /venv/bin/pip install --no-cache-dir ".[agent]"
 
 # ── Stage 2: test (CI only) ────────────────────────────────────────────────────
 # Extends builder with dev extras (pytest, ruff, mypy). Not deployed.
@@ -49,7 +49,7 @@ COPY nexusrag ./nexusrag
 COPY scripts ./scripts
 COPY Makefile ./Makefile
 COPY alembic.ini ./alembic.ini
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md LICENSE ./
 
 ENV PYTHONUNBUFFERED=1 \
     PATH="/venv/bin:$PATH"

@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Citation } from "@/lib/sse";
 
 export type MessageRole = "user" | "assistant" | "system";
 
@@ -8,6 +9,7 @@ export interface Message {
   role: MessageRole;
   content: string;
   streaming?: boolean;
+  citations?: Citation[];
 }
 
 export function MessageBubble({ message }: { message: Message }) {
@@ -62,6 +64,17 @@ export function MessageBubble({ message }: { message: Message }) {
             className="ml-0.5 inline-block h-3 w-px animate-pulse rounded-sm bg-brand align-middle"
             aria-hidden
           />
+        )}
+        {!!message.citations?.length && (
+          <details className="mt-3 border-t border-border pt-2 text-xs">
+            <summary className="cursor-pointer text-brand">Sources ({message.citations.length})</summary>
+            <ol className="mt-2 list-inside list-decimal space-y-1">
+              {message.citations.map((citation, index) => {
+                const source = typeof citation.document_uri === "string" ? citation.document_uri : typeof citation.source === "string" ? citation.source : `Source ${index + 1}`;
+                return <li key={`${citation.chunk_id ?? index}-${source}`} className="break-all">{source}</li>;
+              })}
+            </ol>
+          </details>
         )}
       </div>
     </div>
