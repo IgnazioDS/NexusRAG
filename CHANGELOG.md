@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 2.9.5 - 2026-12-21
+
+- Added a standalone, loopback-only local demo with pgvector/Redis, migrations, seeded documents, and an authenticated HTTP/SSE query helper that uses and revokes an expiring reader key without displaying it.
+- Exercise the documented demo against the production image in CI, including anonymous-request rejection, completed query delivery, and source citations.
+- Enforced tenant filtering inside the local pgvector query and added a real-database tenant-isolation regression.
+- Repaired async database and agent-runtime installation, included the agent extra in production images, and made integration tests a required CI gate.
+- Fixed browser API routing and SSE envelope/frame handling, with transport and error regressions; added dashboard tests, type/build checks, and production dependency auditing to CI.
+- Replaced the oversized entry-point README with a focused quickstart and source/test links; preserved the detailed API/operations reference and added a tenant-boundary walkthrough.
+- Added MIT license text matching package metadata, contribution guidance, and a redacted bug-report form; reduced Docker build context.
+
 - Hardened Notification Receiver Contract to v1.0 with typed header parsing, canonical signature helpers, timestamp skew support, and reusable sqlite dedupe primitives.
 - Upgraded reference `notify_receiver` service with strict verification paths, structured logs, and `/stats` + `/ops` operational aggregates.
 - Added compatibility profile fixtures and deterministic tests for signature modes, strict header edge cases, concurrency-safe dedupe, and compose-path sender↔receiver delivery validation.

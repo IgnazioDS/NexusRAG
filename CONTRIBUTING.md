@@ -4,6 +4,8 @@ NexusRAG focuses on tenant-aware document Q&A for Python applications. Useful co
 
 ## Report an onboarding problem
 
+Start with the [local demo](docs/local-demo.md); its documented query runs in the production-container CI job without cloud credentials.
+
 Open an [issue](https://github.com/IgnazioDS/NexusRAG/issues/new/choose) with your setup, the step that failed, expected behavior, and redacted logs. Include the commit and Python/Node versions. Keep API keys, tenant documents, and other private data out of reports.
 
 ## Work on a change
@@ -48,5 +50,7 @@ The stream client must accept the backend's `event: message` envelopes, preserve
 - Add a small document fixture with an expected source and tenant-access outcome.
 - Improve a failure message with a concrete next action.
 - Add evidence for a cloud adapter using your own disposable test resources.
+
+The [tenant-isolation walkthrough](docs/tenant-isolation.md) traces one useful contribution area from authenticated request to database query and regression.
 
 Review deployment-specific authorization, retention, cost, and provider settings before using private documents. Compliance evidence tooling does not establish an independent certification.

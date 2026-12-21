@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Local demo and troubleshooting
+    url: https://github.com/IgnazioDS/NexusRAG/blob/main/docs/local-demo.md
+    about: Start the authenticated query path without cloud credentials.
+  - name: Tenant-isolation implementation
+    url: https://github.com/IgnazioDS/NexusRAG/blob/main/docs/tenant-isolation.md
+    about: Inspect the request boundary, database query, and regression test.

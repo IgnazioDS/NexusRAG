@@ -1,0 +1,71 @@
+# Standalone local demo: no .env, host Python, cloud account, or paid API required.
+# This deliberately uses a fake model and lexical embeddings, not production settings.
+name: nexusrag-demo
+
+services:
+  api:
+    image: ${NEXUSRAG_DEMO_IMAGE:-nexusrag:demo}
+    build:
+      context: .
+      target: production
+    ports:
+      - "127.0.0.1:${NEXUSRAG_DEMO_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://nexusrag:nexusrag@postgres:5432/nexusrag
+      REDIS_URL: redis://redis:6379/0
+      AUTH_ENABLED: "true"
+      AUTH_DEV_BYPASS: "false"
+      UI_CURSOR_SECRET: local-demo-cursor-not-for-production
+      LLM_PROVIDER: fake
+      EMBEDDING_PROVIDER: fake
+      TTS_PROVIDER: none
+      PERF_FAKE_PROVIDER_MODE: "false"
+      INGEST_EXECUTION_MODE: inline
+      BACKUP_ENABLED: "false"
+      BACKUP_ENCRYPTION_ENABLED: "false"
+      BACKUP_SIGNING_ENABLED: "false"
+      BILLING_WEBHOOK_ENABLED: "false"
+      KEYRING_MASTER_KEY_REQUIRED: "false"
+      OPERABILITY_BACKGROUND_EVALUATOR_ENABLED: "false"
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        alembic upgrade head && python scripts/seed_demo.py &&
+        exec uvicorn nexusrag.apps.api.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: nexusrag
+      POSTGRES_PASSWORD: nexusrag
+      POSTGRES_DB: nexusrag
+    volumes:
+      - demo-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexusrag -d nexusrag"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  demo-data:
