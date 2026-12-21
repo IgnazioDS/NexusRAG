@@ -30,7 +30,7 @@ dependencies = [
 [project.optional-dependencies]
 
 agent = [
-  "langgraph>=0.0.59",
+  "langgraph>=1.3.5",
 ]
 
 vertex = [

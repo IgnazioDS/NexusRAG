@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexusrag.core.config import EMBED_DIM
 from nexusrag.core.errors import RetrievalError
-from nexusrag.domain.models import Chunk
+from nexusrag.domain.models import Chunk, Corpus
 from nexusrag.ingestion.embeddings import embed_text
 
 
@@ -15,7 +15,6 @@ class LocalPgVectorRetriever:
         self._session = session
 
     async def retrieve(self, tenant_id: str, corpus_id: str, query: str, top_k: int) -> list[dict]:
-        # tenant_id is unused for local retrieval but kept for a consistent interface.
         query_embedding = embed_text(query)
         if len(query_embedding) != EMBED_DIM:
             # Retrieval must fail fast if the embedding dimension doesn't match the schema.
@@ -28,7 +27,8 @@ class LocalPgVectorRetriever:
 
         stmt = (
             select(Chunk, distance_expr.label("distance"))
-            .where(Chunk.corpus_id == corpus_id)
+            .join(Corpus, Chunk.corpus_id == Corpus.id)
+            .where(Chunk.corpus_id == corpus_id, Corpus.tenant_id == tenant_id)
             # Secondary ordering keeps tie-breaking deterministic.
             .order_by(distance_expr.asc(), Chunk.id.asc())
             .limit(top_k)
