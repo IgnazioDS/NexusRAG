@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -16,6 +18,21 @@ from nexusrag.persistence.db import SessionLocal, engine
 from nexusrag.services.audit import record_event
 from nexusrag.services.auth.api_keys import generate_api_key
 from scripts.seed_demo import DEMO_CORPUS_ID, DEMO_TENANT_ID
+
+
+@asynccontextmanager
+async def post_with_retry(
+    client: httpx.AsyncClient, payload: dict, headers: dict[str, str] | None = None
+) -> AsyncIterator[httpx.Response]:
+    # Free-plan rate limits apply to denied controls too. Respect the server's
+    # Retry-After rather than disabling rate limiting to make the demo pass.
+    for attempt in range(4):
+        async with client.stream("POST", "/v1/run", json=payload, headers=headers) as response:
+            if response.status_code != 429 or attempt == 3:
+                yield response
+                return
+            delay = min(5.0, max(0.1, float(response.headers.get("Retry-After", "1"))))
+        await asyncio.sleep(delay)
 
 
 async def run_demo_query() -> None:
@@ -71,19 +88,21 @@ async def run_demo_query() -> None:
         }
         events: list[dict] = []
         async with httpx.AsyncClient(base_url="http://127.0.0.1:8000", timeout=30, trust_env=False) as client:
-            denied = await client.post("/v1/run", json=payload)
-            if denied.status_code != 401:
-                raise RuntimeError(f"Expected unauthenticated HTTP 401, received {denied.status_code}.")
-            outside_scope = await client.post(
-                "/v1/run",
-                json={**payload, "corpus_id": f"outside-demo-{uuid4().hex}"},
-                headers={"Authorization": f"Bearer {raw_key}"},
-            )
-            if outside_scope.status_code != 403:
-                raise RuntimeError(f"Expected out-of-scope HTTP 403, received {outside_scope.status_code}.")
-            async with client.stream(
-                "POST", "/v1/run", json=payload, headers={"Authorization": f"Bearer {raw_key}"}
-            ) as response:
+            async with post_with_retry(client, payload) as denied:
+                if denied.status_code != 401:
+                    raise RuntimeError(f"Expected unauthenticated HTTP 401, received {denied.status_code}.")
+            async with post_with_retry(
+                client,
+                {**payload, "corpus_id": f"outside-demo-{uuid4().hex}"},
+                {"Authorization": f"Bearer {raw_key}"},
+            ) as outside_scope:
+                if outside_scope.status_code != 403:
+                    raise RuntimeError(f"Expected out-of-scope HTTP 403, received {outside_scope.status_code}.")
+            async with post_with_retry(client, payload, {"Authorization": f"Bearer {raw_key}"}) as response:
+                if response.is_error:
+                    await response.aread()
+                    code = response.json().get("error", {}).get("code", "unknown")
+                    raise RuntimeError(f"Demo query returned HTTP {response.status_code}: {code}")
                 response.raise_for_status()
                 if "text/event-stream" not in response.headers.get("content-type", ""):
                     raise RuntimeError("Expected an SSE response.")
