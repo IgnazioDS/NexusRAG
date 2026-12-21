@@ -17,7 +17,14 @@ async def test_local_retrieval_rejects_another_tenants_corpus() -> None:
     corpus_id = f"c-retrieval-{uuid4().hex}"
     text = "Only the owning tenant can retrieve this document."
     async with SessionLocal() as session:
-        session.add(Corpus(id=corpus_id, tenant_id=tenant_id, name="Tenant scope regression"))
+        session.add(
+            Corpus(
+                id=corpus_id,
+                tenant_id=tenant_id,
+                name="Tenant scope regression",
+                provider_config_json={},
+            )
+        )
         await session.flush()
         session.add(
             Chunk(
