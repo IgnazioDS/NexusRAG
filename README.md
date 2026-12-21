@@ -31,7 +31,7 @@ docker compose -f compose.demo.yml up --build --wait
 docker compose -f compose.demo.yml exec api python -m scripts.demo_query
 ```
 
-The first command builds the API, starts isolated PostgreSQL/pgvector and Redis services, migrates the database, and seeds ten chunks. The query command provisions an expiring reader key, verifies anonymous requests are rejected, sends a real HTTP request, checks the completed SSE stream and citations, then revokes the key. It never prints the key.
+The first command builds the API, starts isolated PostgreSQL/pgvector and Redis services, migrates the database, and seeds ten chunks with an explicit reader policy for the demo corpus. The query command provisions an expiring reader key, verifies anonymous and out-of-scope requests are rejected, sends a real HTTP request, checks the completed SSE stream and citations, then revokes the key. It never prints the key.
 
 **The demo uses a deterministic fake model and lexical embeddings.** The answer is a fixed fixture; retrieval, authentication, streaming, and persistence use the actual backend. This demonstrates the integration path, not model answer quality or semantic search accuracy.
 
@@ -40,6 +40,7 @@ Expected output includes:
 ```text
 Mode: deterministic fake model + lexical embeddings (not a model-quality benchmark).
 Authentication: anonymous request rejected; ephemeral reader key accepted.
+Authorization: out-of-scope corpus rejected; explicit demo-corpus policy accepted.
 Answer: This is a fake response.
 Source: demo://doc/...
 Completed: request.accepted -> token.delta -> message.final -> done

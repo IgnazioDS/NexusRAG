@@ -15,7 +15,7 @@ docker compose -f compose.demo.yml exec api python -m scripts.demo_query
 
 The standalone [demo compose file](../compose.demo.yml) does not load `.env` or use the broader worker stack in `docker-compose.yml`. Its named project and volume are separate from that stack. It binds the API to loopback and keeps PostgreSQL and Redis inside the Docker network.
 
-Startup runs the Alembic migrations and seeds corpus `c1` for tenant `t1`. Repeated starts preserve the demo volume and do not duplicate seeded chunks. The query helper creates an expiring reader key, rejects an unauthenticated control request, checks the real authenticated HTTP/SSE response for final text and source citations, and revokes its key in a `finally` block. Raw keys are never printed by that helper.
+Startup runs the Alembic migrations and seeds corpus `c1` for tenant `t1`. Its explicit allow policy permits only tenant `t1` readers to run queries against corpus `c1`; ABAC and default deny remain enabled. Repeated starts preserve the demo volume and do not duplicate seeded chunks or the policy. The query helper creates an expiring reader key, checks that anonymous requests return 401 and an out-of-scope corpus returns 403, checks the real authenticated HTTP/SSE response for final text and source citations, and revokes its key in a `finally` block. Raw keys are never printed by that helper.
 
 The model always emits a fixed fake answer. Embeddings use the deterministic lexical provider. Authentication, PostgreSQL/pgvector retrieval, SSE delivery, and session/checkpoint writes run through the backend. Do not use this fixture to assess generated answer quality, semantic retrieval accuracy, or production performance.
 

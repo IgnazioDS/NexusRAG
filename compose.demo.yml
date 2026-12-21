@@ -15,6 +15,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       AUTH_ENABLED: "true"
       AUTH_DEV_BYPASS: "false"
+      AUTHZ_ABAC_ENABLED: "true"
+      AUTHZ_DEFAULT_DENY: "true"
       UI_CURSOR_SECRET: local-demo-cursor-not-for-production
       LLM_PROVIDER: fake
       EMBEDDING_PROVIDER: fake
@@ -31,7 +33,7 @@ services:
       - /bin/sh
       - -c
       - >-
-        alembic upgrade head && python scripts/seed_demo.py &&
+        alembic upgrade head && python -m scripts.seed_local_demo &&
         exec uvicorn nexusrag.apps.api.main:app --host 0.0.0.0 --port 8000
     depends_on:
       postgres:

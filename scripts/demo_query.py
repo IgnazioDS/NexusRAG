@@ -24,6 +24,8 @@ async def run_demo_query() -> None:
         raise RuntimeError("Run this command in compose.demo.yml with both providers set to fake.")
     if not settings.auth_enabled or settings.auth_dev_bypass:
         raise RuntimeError("The demo requires API-key authentication without the development bypass.")
+    if not settings.authz_abac_enabled or not settings.authz_default_deny:
+        raise RuntimeError("The demo requires ABAC with default-deny authorization.")
 
     key_id, raw_key, prefix, key_hash = generate_api_key()
     user_id = uuid4().hex
@@ -72,6 +74,13 @@ async def run_demo_query() -> None:
             denied = await client.post("/v1/run", json=payload)
             if denied.status_code != 401:
                 raise RuntimeError(f"Expected unauthenticated HTTP 401, received {denied.status_code}.")
+            outside_scope = await client.post(
+                "/v1/run",
+                json={**payload, "corpus_id": f"outside-demo-{uuid4().hex}"},
+                headers={"Authorization": f"Bearer {raw_key}"},
+            )
+            if outside_scope.status_code != 403:
+                raise RuntimeError(f"Expected out-of-scope HTTP 403, received {outside_scope.status_code}.")
             async with client.stream(
                 "POST", "/v1/run", json=payload, headers={"Authorization": f"Bearer {raw_key}"}
             ) as response:
@@ -97,6 +106,7 @@ async def run_demo_query() -> None:
             raise RuntimeError("Expected a final answer with sources from the seeded pgvector corpus.")
         print("Mode: deterministic fake model + lexical embeddings (not a model-quality benchmark).")
         print("Authentication: anonymous request rejected; ephemeral reader key accepted.")
+        print("Authorization: out-of-scope corpus rejected; explicit demo-corpus policy accepted.")
         print(f"Answer: {final['text']}")
         for citation in final["citations"]:
             print(f"Source: {citation['source']}")

@@ -24,6 +24,8 @@ jobs:
           -c "import greenlet; import langgraph; from importlib.metadata import version; print('NexusRAG', version('nexusrag'))"
       - name: Start the documented local demo
         run: docker compose -f compose.demo.yml up --no-build --wait --wait-timeout 180
+      - name: Check repeatable demo seeding
+        run: docker compose -f compose.demo.yml exec -T api python -m scripts.seed_local_demo
       - name: Verify the authenticated query and source evidence
         run: docker compose -f compose.demo.yml exec -T api python -m scripts.demo_query
       - name: Demo diagnostics
