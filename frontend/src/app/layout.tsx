@@ -12,11 +12,11 @@ import { Sidebar } from "@/components/layout/Sidebar";
 export const metadata: Metadata = {
   metadataBase: new URL("https://nexusrag.eleventh.dev"),
   title: {
-    default: "NexusRAG — Multi-tenant RAG agent platform",
+    default: "NexusRAG — Tenant-aware RAG for Python SaaS",
     template: "%s · NexusRAG",
   },
   description:
-    "Production-grade multi-tenant RAG platform with streaming agent responses, audit logging, and pluggable retrieval backends.",
+    "Document Q&A for multi-tenant Python apps. FastAPI, LangGraph and PostgreSQL/pgvector with streaming answers and source citations.",
   applicationName: "NexusRAG",
   authors: [
     { name: "Ignazio De Santis" },
@@ -26,25 +26,26 @@ export const metadata: Metadata = {
   publisher: "Eleventh Solutions",
   keywords: [
     "RAG",
-    "agent platform",
-    "vector search",
+    "document question answering",
+    "Python SaaS",
     "FastAPI",
-    "Next.js",
-    "Vercel",
+    "LangGraph",
+    "PostgreSQL",
+    "pgvector",
     "multi-tenant",
   ],
   openGraph: {
     type: "website",
-    title: "NexusRAG Dashboard",
+    title: "NexusRAG — Tenant-aware RAG for Python SaaS",
     description:
-      "Production-grade multi-tenant RAG platform with streaming responses and audit logging.",
+      "Document Q&A with FastAPI, LangGraph and pgvector. Inspect tenant-scoped retrieval, streaming answers and source citations.",
     siteName: "NexusRAG",
   },
   twitter: {
     card: "summary",
-    title: "NexusRAG",
+    title: "NexusRAG — Tenant-aware RAG for Python SaaS",
     description:
-      "Production-grade multi-tenant RAG platform with streaming responses and audit logging.",
+      "Document Q&A with FastAPI, LangGraph and pgvector. Inspect tenant-scoped retrieval, streaming answers and source citations.",
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
