@@ -7,6 +7,20 @@ on:
     branches: ["main"]
 
 jobs:
+  container:
+    name: Production container build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production image
+        run: docker build --target production --tag nexusrag:ci .
+      - name: Check packaged runtime dependencies
+        run: >-
+          docker run --rm --entrypoint python nexusrag:ci
+          -c "import greenlet; import langgraph; from importlib.metadata import version; print('NexusRAG', version('nexusrag'))"
+
   frontend:
     name: Dashboard tests, build and dependency audit
     runs-on: ubuntu-latest
