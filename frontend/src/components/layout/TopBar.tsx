@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchBootstrap, type BootstrapData } from "@/lib/api";
+import { ApiError, fetchBootstrap, type BootstrapData } from "@/lib/api";
 import { StatusDot } from "@/components/ui/status-dot";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ThemeToggle } from "./ThemeToggle";
@@ -23,6 +23,7 @@ interface TopBarProps {
 export function TopBar({ title, description, actions }: TopBarProps) {
   const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
   const [connected, setConnected] = useState<boolean | null>(null);
+  const [accessRequired, setAccessRequired] = useState(false);
 
   useEffect(() => {
     fetchBootstrap()
@@ -30,7 +31,10 @@ export function TopBar({ title, description, actions }: TopBarProps) {
         setBootstrap(d);
         setConnected(true);
       })
-      .catch(() => setConnected(false));
+      .catch((error) => {
+        setConnected(false);
+        setAccessRequired(error instanceof ApiError && (error.status === 401 || error.status === 403));
+      });
   }, []);
 
   const tenant = bootstrap?.principal.tenant_id ?? "—";
@@ -71,7 +75,7 @@ export function TopBar({ title, description, actions }: TopBarProps) {
                 size="sm"
               />
               <span className="text-2xs font-medium text-foreground-muted hidden md:inline">
-                {connected === true
+                {accessRequired ? "Access required" : connected === true
                   ? "Connected"
                   : connected === false
                   ? "Offline"
@@ -80,7 +84,7 @@ export function TopBar({ title, description, actions }: TopBarProps) {
             </div>
           </TooltipTrigger>
           <TooltipContent>
-            {connected === true
+            {accessRequired ? "API reachable; authorized dashboard access is required." : connected === true
               ? "API reachable"
               : connected === false
               ? "Could not reach the API"

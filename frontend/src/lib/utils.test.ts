@@ -3,6 +3,7 @@ import {
   cn,
   formatDate,
   formatDuration,
+  formatSampledLatency,
   formatNumber,
   formatRelative,
   isMac,
@@ -114,5 +115,14 @@ describe("isMac", () => {
   it("returns false in non-browser environments", () => {
     // jsdom navigator.platform varies; this just asserts it doesn't throw.
     expect(typeof isMac()).toBe("boolean");
+  });
+});
+
+
+describe("formatSampledLatency", () => {
+  it("does not report zero queries as a measured latency", () => {
+    expect(formatSampledLatency(0, 0)).toBe("No samples");
+    expect(formatSampledLatency(1, undefined)).toBe("No samples");
+    expect(formatSampledLatency(420, 3)).toBe("420ms");
   });
 });

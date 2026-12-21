@@ -1,9 +1,15 @@
 // Typed wrappers around NexusRAG BFF endpoints.
-// Versioned routes go through the Next.js rewrite proxy at /api/* → /v1/*.
+// Use canonical /v1 paths so Vercel routes directly to the Python function.
 // The public telemetry endpoint at /api/stats stays canonical (no /v1 prefix).
 
 const API_KEY =
   typeof window !== "undefined" ? process.env.NEXT_PUBLIC_API_KEY ?? "" : "";
+
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
 
 function authedHeaders(): HeadersInit {
   return {
@@ -13,13 +19,13 @@ function authedHeaders(): HeadersInit {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`/v1${path}`, {
     ...init,
     headers: { ...authedHeaders(), ...(init?.headers ?? {}) },
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`API ${res.status}: ${text || res.statusText}`);
+    throw new ApiError(res.status, `API ${res.status}: ${text || res.statusText}`);
   }
   const json = await res.json();
   // Unwrap the standard success envelope { data: ..., meta: ... } when present.

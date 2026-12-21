@@ -20,18 +20,21 @@ export function ChatInterface() {
     {
       id: "welcome",
       role: "system",
-      content: "Connected to NexusRAG — ask anything to begin",
+      content: "Ask a question against the selected corpus to try NexusRAG.",
     },
   ]);
   const [input, setInput] = useState("");
   const [corpusId, setCorpusId] = useState(DEFAULT_CORPUS);
   const [streaming, setStreaming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sessionId = useRef(`session-${randomId()}`);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   useEffect(() => {
     if (atBottom) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -63,6 +66,7 @@ export function ChatInterface() {
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
     setInput("");
     setStreaming(true);
+    setError(null);
     setAtBottom(true);
 
     try {
@@ -87,7 +91,7 @@ export function ChatInterface() {
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
-                  ? { ...m, content: event.data.text, streaming: false }
+                  ? { ...m, content: event.data.text, citations: event.data.citations, streaming: false }
                   : m,
               ),
             );
@@ -100,6 +104,7 @@ export function ChatInterface() {
     } catch (e) {
       if (!controller.signal.aborted) {
         const msg = e instanceof Error ? e.message : "Stream error";
+        setError(msg);
         toast.error("Stream failed", { description: msg });
         setMessages((prev) =>
           prev.map((m) =>
@@ -108,7 +113,10 @@ export function ChatInterface() {
         );
       }
     } finally {
-      if (!controller.signal.aborted) {
+      setMessages((prev) => prev
+        .map((m) => m.id === assistantId ? { ...m, streaming: false } : m)
+        .filter((m) => m.id !== assistantId || m.content.trim().length > 0));
+      if (abortRef.current === controller) {
         setStreaming(false);
         inputRef.current?.focus();
       }
@@ -134,6 +142,7 @@ export function ChatInterface() {
           />
           <span className="text-xs text-foreground-subtle">Corpus</span>
           <input
+            aria-label="Corpus"
             className="h-6 w-32 rounded-md border border-border bg-surface px-2 font-mono text-xs text-foreground-muted outline-none placeholder:text-foreground-faint focus:border-brand/40"
             value={corpusId}
             onChange={(e) => setCorpusId(e.target.value)}
@@ -148,7 +157,7 @@ export function ChatInterface() {
             size="sm"
           />
           <span className="text-xs text-foreground-subtle">
-            {streaming ? "Streaming" : "Ready"}
+            {streaming ? "Receiving answer" : "Idle"}
           </span>
         </div>
       </div>
@@ -163,6 +172,23 @@ export function ChatInterface() {
           {messages.map((msg) => (
             <MessageBubble key={msg.id} message={msg} />
           ))}
+          {messages.length === 1 && (
+            <div className="mx-auto grid max-w-xl gap-2 pt-6">
+              <p className="text-center text-xs text-foreground-subtle">Questions for the sample corpus</p>
+              {["How does NexusRAG store conversation history?", "Why use deterministic integration tests?", "What information is included in citations?"].map((question) => (
+                <button key={question} className="rounded-md border border-border p-3 text-left text-sm text-foreground-muted hover:border-brand/40" onClick={() => { setInput(question); inputRef.current?.focus(); }}>
+                  {question}
+                </button>
+              ))}
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="rounded-md border border-danger/30 bg-surface p-4 text-sm">
+              <p className="font-medium">The answer could not be completed</p>
+              <p className="mt-1 text-foreground-muted">{error}</p>
+              <a className="mt-2 inline-block text-brand underline" href="https://github.com/IgnazioDS/NexusRAG#quickstart" target="_blank" rel="noreferrer">Run NexusRAG locally</a>
+            </div>
+          )}
           <div ref={bottomRef} />
         </div>
 
@@ -194,6 +220,7 @@ export function ChatInterface() {
           )}
         >
           <textarea
+            aria-label="Question"
             ref={inputRef}
             rows={1}
             className="flex-1 max-h-32 resize-none bg-transparent text-sm text-foreground outline-none placeholder:text-foreground-faint leading-relaxed py-0.5"

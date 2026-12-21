@@ -1,6 +1,21 @@
 # NexusRAG
 
-**NexusRAG** is a production-grade, multi-tenant, multi-cloud RAG agent platform. It exposes a single streaming `/run` endpoint backed by a stateful LangGraph agent, with enterprise-ready primitives layered on top: RBAC + ABAC authorization, SSO/SCIM provisioning, envelope encryption, SLA enforcement, cost governance, multi-region failover, and SOC 2 compliance automation.
+**Tenant-aware document Q&A for Python apps.**
+
+Stream answers with source evidence, PostgreSQL/pgvector retrieval, and access controls through a FastAPI + LangGraph backend. Built for developers adding document Q&A to a multi-tenant SaaS product.
+
+[Try the live demo](https://nexusrag.eleventh.dev/run) · [Local quickstart](#quickstart) · [API and test evidence](#start-here) · [MIT license](LICENSE) · [Contribute](CONTRIBUTING.md)
+
+## Start here
+
+- **Run it locally:** the [Docker quickstart](#quickstart) starts the API, PostgreSQL, and Redis. Configure a model provider before making model-backed requests.
+- **Inspect the request path:** [streaming API](nexusrag/apps/api/routes/run.py), [retrieval router](nexusrag/providers/retrieval/router.py), and [ABAC policies](nexusrag/services/authz/abac.py).
+- **Check the behavior:** [SSE integration tests](nexusrag/tests/integration/test_run_sse_protocol.py), [retrieval adapter tests](nexusrag/tests/unit/test_retrieval_adapters.py), and [authorization tests](nexusrag/tests/integration/test_authz_abac.py). [CI](https://github.com/IgnazioDS/NexusRAG/actions/workflows/ci.yml) runs lint, dependency auditing, and tests with PostgreSQL and Redis.
+
+**Validation boundary:** cloud adapters need their own credentials and environment tests. Performance and failover depend on the configured deployment. Compliance features collect operational evidence; SOC 2 certification requires an independent audit. Review these controls for your deployment before using sensitive data.
+
+<details>
+<summary>Detailed capabilities and architecture</summary>
 
 ## Feature Matrix
 
@@ -60,6 +75,8 @@ Client ──Bearer──▶  Auth │  Rate Limit ─▶ RBAC ─▶ ABAC ─�
                      Compliance evidence         Circuit breakers
                      Encrypted blobs             ARQ job queues
 ```
+
+</details>
 
 ## Prerequisites
 

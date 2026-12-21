@@ -16,7 +16,10 @@ const nextConfig = {
     optimizePackageImports: ["lucide-react", "recharts"],
   },
   async rewrites() {
+    // Same-origin production routes are handled by the root vercel.json.
+    if (!API_BASE) return [];
     return [
+      { source: "/v1/:path*", destination: `${API_BASE}/v1/:path*` },
       // Public telemetry endpoint stays canonical (no /v1 prefix).
       { source: "/api/stats", destination: `${API_BASE}/api/stats` },
       // Versioned BFF endpoints.

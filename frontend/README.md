@@ -53,27 +53,30 @@ is plumbed through `next-themes` and follows the same token system.
 
 ## Live data wiring
 
-The dashboard reads from two surfaces of the FastAPI BFF, both proxied
-through Next.js rewrites:
+The dashboard reads canonical FastAPI routes. The unified Vercel deployment
+routes them directly to the Python function; local development can use a configured backend:
 
 - `/api/stats` — public Tier-A telemetry endpoint (no auth). Source of
   truth for KPI tiles on `/` and the entire `/telemetry` page. See the
   shared schema at
   https://github.com/IgnazioDS/IgnazioDS/blob/main/TELEMETRY_SCHEMA.md
-- `/api/ui/*` — versioned BFF endpoints (Bearer auth). Bootstrap, dashboard
+- `/v1/ui/*` — versioned BFF endpoints (Bearer auth). Bootstrap, dashboard
   summary, documents, activity, reindex actions
 
-The rewrite map lives in `next.config.mjs` and resolves the upstream from
-`NEXT_PUBLIC_API_BASE` (or `NEXUSRAG_API_URL`), defaulting to
-`https://nexusrag-lyart.vercel.app`.
+The optional local rewrite map lives in `next.config.mjs`. Set
+`NEXT_PUBLIC_API_BASE` (or `NEXUSRAG_API_URL`) to your backend origin.
+Production defaults to same-origin routing through the root `vercel.json`.
 
 ## Local development
 
 ```bash
 cd frontend
 npm install
-NEXT_PUBLIC_API_KEY=<your-bearer-token> npm run dev
+NEXT_PUBLIC_API_BASE=http://localhost:8000 NEXT_PUBLIC_API_KEY=<reader-key-for-your-test-tenant> npm run dev
 ```
+
+Variables beginning with `NEXT_PUBLIC_` ship to the browser. Use a reader key
+restricted to a disposable demo tenant; keep admin keys and private data out of a public demo.
 
 The app boots at http://localhost:3000. The `/api/stats` page works without
 an API key (public contract). Other pages need a valid Bearer key.

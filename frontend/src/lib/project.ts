@@ -38,28 +38,28 @@ export interface ProjectSpec {
 export const PROJECT: ProjectSpec = {
   slug: "nexusrag",
   name: "NexusRAG",
-  category: "AI Platform",
-  track: "Production",
-  stage: "Live in production",
+  category: "Document Q&A",
+  track: "Python / SaaS",
+  stage: "Public demo",
   summary:
-    "A production-grade multi-tenant RAG agent platform with streaming responses, audit logging, and pluggable retrieval across pgvector, AWS Bedrock, and GCP Vertex.",
+    "Tenant-aware document Q&A for Python apps. Stream answers with source evidence, PostgreSQL retrieval, and access controls.",
   problem:
-    "Teams shipping AI assistants need durable retrieval, tenant isolation, and audit trails — most stacks force a choice between speed-to-ship and the enterprise primitives (RBAC + ABAC, SSO/SCIM, encryption, compliance evidence) needed in regulated environments.",
+    "A customer-facing assistant needs to retrieve the documents its user is allowed to see. NexusRAG brings retrieval, tenant context, and document permissions into an inspectable Python backend.",
   users:
-    "Engineering teams building AI products, platform engineers running internal RAG, and customers needing tenant-scoped retrieval with SOC 2-grade audit logs.",
+    "Python developers adding document Q&A to multi-tenant SaaS products.",
   stack: [
     "FastAPI",
     "PostgreSQL + pgvector",
     "LangGraph",
     "Redis",
     "ARQ workers",
-    "Next.js 14",
+    "Next.js",
     "Vercel",
     "AWS Bedrock KB",
     "GCP Vertex AI Search",
   ],
   why_now:
-    "Every product wants AI features, but few teams want to build the multi-tenant guardrails — RBAC, ABAC, SSO/SCIM, envelope encryption, SOC 2 evidence, multi-region failover — from scratch. NexusRAG ships the platform; teams build on top.",
+    "Start with the streaming API and local pgvector retrieval. Inspect the authorization tests, then configure the cloud adapters and operational controls your deployment needs.",
   shipped: [
     "Streaming LangGraph agent at /v1/run with SSE",
     "Multi-cloud retrieval routing (pgvector / Bedrock KB / Vertex)",

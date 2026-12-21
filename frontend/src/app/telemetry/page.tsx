@@ -22,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePolling } from "@/lib/hooks";
 import {
   formatDate,
-  formatDuration,
+  formatSampledLatency,
   formatNumber,
   formatRelative,
 } from "@/lib/utils";
@@ -135,7 +135,7 @@ export default function TelemetryPage() {
             <MetricTile
               label="p50 latency"
               value={
-                stats ? formatDuration(stats.metrics.p50_latency_ms) : "—"
+                stats ? formatSampledLatency(stats.metrics.p50_latency_ms, stats.metrics.queries_24h) : "—"
               }
               icon={Gauge}
               loading={loading}
@@ -143,7 +143,7 @@ export default function TelemetryPage() {
             <MetricTile
               label="p95 latency"
               value={
-                stats ? formatDuration(stats.metrics.p95_latency_ms) : "—"
+                stats ? formatSampledLatency(stats.metrics.p95_latency_ms, stats.metrics.queries_24h) : "—"
               }
               icon={Hourglass}
               loading={loading}

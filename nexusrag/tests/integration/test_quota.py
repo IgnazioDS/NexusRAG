@@ -230,6 +230,7 @@ async def test_rate_limited_requests_do_not_increment_quota(monkeypatch) -> None
     tenant_id = _tenant_id()
     _apply_env(
         monkeypatch,
+        RATE_LIMIT_ENABLED="true",
         RL_KEY_READ_RPS=0,
         RL_KEY_READ_BURST=1,
         RL_TENANT_READ_RPS=0,
