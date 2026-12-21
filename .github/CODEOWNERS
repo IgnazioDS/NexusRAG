@@ -1,7 +1,8 @@
-# CODEOWNERS — every PR must be approved by a listed owner before merge.
+# CODEOWNERS — maintenance ownership and review routing.
+# Approval requirements are configured separately in the repository rules.
 # See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
-# Default: all files require review from the repo owner
+# Default owner for all files
 *                           @IgnazioDS
 
 # CI / deployment pipeline — extra scrutiny
